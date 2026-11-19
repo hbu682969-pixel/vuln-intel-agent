@@ -1,0 +1,11 @@
+{
+  "_说明": "关注组件清单：智能体每天用 OSV 公开接口查询这些组件的已知漏洞。可自由增删。ecosystem 支持 npm / PyPI / Go / Maven / NuGet / crates.io / Packagist 等。",
+  "packages": [
+    { "name": "lodash", "ecosystem": "npm" },
+    { "name": "axios", "ecosystem": "npm" },
+    { "name": "react", "ecosystem": "npm" },
+    { "name": "requests", "ecosystem": "PyPI" },
+    { "name": "django", "ecosystem": "PyPI" },
+    { "name": "openssl", "ecosystem": "PyPI" }
+  ]
+}
