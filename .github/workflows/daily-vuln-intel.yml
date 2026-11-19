@@ -1,0 +1,52 @@
+name: 每日漏洞情报 · 上报 CEO
+
+# 每天北京时间 16:00（UTC 08:00）自动运行；也可在 Actions 页面手动触发。
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-vuln-intel
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 收集漏洞情报并生成报告
+        id: collect
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          TODAY=$(date +%F)
+          echo "date=$TODAY" >> "$GITHUB_OUTPUT"
+          python3 scripts/vuln_intel.py --date "$TODAY" --lookback-days 2 --min-score 7.0
+
+      - name: 提交每日报告
+        run: |
+          git config user.name "vuln-intel-bot"
+          git config user.email "vuln-intel-bot@users.noreply.github.com"
+          git add reports/
+          if git diff --cached --quiet; then
+            echo "报告无变化，跳过提交"
+          else
+            git commit -m "chore: 每日漏洞情报日报 ${{ steps.collect.outputs.date }}"
+            git push
+          fi
+
+      - name: 上报 CEO（Issue 由脚本创建）
+        run: echo "上报 Issue 已在收集步骤通过 GitHub API 创建，标签 to-ceo"
